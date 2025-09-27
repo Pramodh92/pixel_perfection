@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dashboard - Pixel Perfection</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	<link rel="stylesheet" href="/static/style.css">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+	<div class="app" data-theme="light">
+		<nav class="topbar">
+			<div class="brand"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Pixel Perfection</span></div>
+			<ul class="topnav">
+				<li><a href="/"><i class="fa-solid fa-house"></i><span>Home</span></a></li>
+				<li><a href="/static/editor.html"><i class="fa-solid fa-sliders"></i><span>Editor</span></a></li>
+				<li><a href="/static/dashboard.html" class="active"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a></li>
+			</ul>
+			<div class="actions">
+				<button id="themeToggle" class="icon-btn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+			</div>
+		</nav>
+		<div class="layout">
+			<aside class="sidebar">
+				<button class="tool" title="Upload" onclick="window.location.href='/static/upload.html'"><i class="fa-solid fa-cloud-arrow-up"></i></button>
+				<button class="tool" title="Editor" onclick="window.location.href='/static/editor.html'"><i class="fa-solid fa-sliders"></i></button>
+				<button class="tool" title="History" onclick="window.location.href='/static/dashboard.html'"><i class="fa-solid fa-clock-rotate-left"></i></button>
+				<button class="tool" title="Settings"><i class="fa-solid fa-gear"></i></button>
+			</aside>
+			<main class="workspace">
+				<section class="panel" style="display:grid; grid-template-columns: 300px 1fr; gap:16px;">
+					<div class="card">
+						<div style="display:flex; gap:12px; align-items:center;">
+							<img src="https://ui-avatars.com/api/?name=PP&background=667eea&color=fff" style="width:56px; height:56px; border-radius:50%;" alt="avatar">
+							<div>
+								<strong id="dashName">User</strong>
+								<p class="muted" id="dashPlan">Free Plan</p>
+							</div>
+						</div>
+						<div style="display:flex; gap:8px; margin-top:12px;">
+							<a class="btn-secondary" href="/static/pricing.html">Upgrade</a>
+							<a class="btn-secondary" href="/static/export.html">Exports</a>
+						</div>
+					</div>
+					<div>
+						<h2>Your Edits</h2>
+						<p class="muted">Recently processed images</p>
+						<div id="historyGrid" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top:12px;"></div>
+					</div>
+				</section>
+			</main>
+		</div>
+	</div>
+	<script>
+		const app = document.querySelector('.app');
+		document.getElementById('themeToggle')?.addEventListener('click', ()=>{
+			const next = app.getAttribute('data-theme')==='light'?'dark':'light'; app.setAttribute('data-theme', next);
+		});
+		(async function loadHistory(){
+			try {
+				const token = localStorage.getItem('pp_token');
+				const headers = token? { 'Authorization': `Bearer ${token}` } : {};
+				const res = await fetch('/history', { headers });
+				const data = await res.json();
+				if (data?.user?.email) document.getElementById('dashName').textContent = data.user.email;
+				if (data?.user?.plan) document.getElementById('dashPlan').textContent = data.user.plan + ' Plan';
+				const grid = document.getElementById('historyGrid');
+				(grid.transformations||data.transformations||[]).slice(0,60).forEach(row=>{
+					const card = document.createElement('div');
+					card.className='card';
+					card.innerHTML = `<img src="/images/${row[2]}" alt="thumb" style="width:100%; border-radius:12px;">`+
+					`<div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">`+
+					`<small class="muted">${row[3]}</small>`+
+					`<a class="icon-btn" href="/images/${row[2]}" download title="Download"><i class='fa-solid fa-download'></i></a>`+
+					`</div>`;
+					grid.appendChild(card);
+				});
+			} catch {}
+		})();
+	</script>
+</body>
+</html>

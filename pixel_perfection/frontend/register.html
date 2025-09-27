@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Register - Pixel Perfection</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+	<div class="app" data-theme="light">
+		<nav class="topbar">
+			<div class="brand">
+				<i class="fa-solid fa-wand-magic-sparkles"></i>
+				<span>Pixel Perfection</span>
+			</div>
+			<ul class="topnav">
+				<li><a href="/"><i class="fa-solid fa-house"></i><span>Home</span></a></li>
+			</ul>
+			<div class="actions">
+				<button id="themeToggle" class="icon-btn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+			</div>
+		</nav>
+
+		<main style="display:grid; place-items:center; padding:24px; min-height: calc(100vh - 60px);">
+			<div class="panel" style="max-width:420px; width:100%;">
+				<h2 style="margin-bottom:12px;">Create account</h2>
+				<p style="color:var(--muted); margin-bottom:16px;">Join Pixel Perfection</p>
+				<div class="control-group">
+					<label>Name</label>
+					<input type="text" id="name" placeholder="Your name" />
+				</div>
+				<div class="control-group" style="margin-top:12px;">
+					<label>Email</label>
+					<input type="email" id="email" placeholder="you@example.com" />
+				</div>
+				<div class="control-group" style="margin-top:12px;">
+					<label>Password</label>
+					<input type="password" id="password" placeholder="At least 6 characters" />
+				</div>
+				<button id="registerBtn" class="btn-primary" style="width:100%; margin-top:16px;"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+				<div id="status" class="status-message" style="display:none;"></div>
+				<p style="text-align:center;margin-top:12px;">
+					Already have an account? <a href="/static/login.html">Login</a>
+				</p>
+			</div>
+		</main>
+	</div>
+	<script>
+		const app = document.querySelector('.app');
+		document.getElementById('themeToggle')?.addEventListener('click', ()=>{
+			const next = app.getAttribute('data-theme')==='light'?'dark':'light';
+			app.setAttribute('data-theme', next);
+		});
+		const statusEl = document.getElementById('status');
+		function showStatus(msg, type) { statusEl.textContent = msg; statusEl.className = `status-message ${type}`; statusEl.style.display='block'; }
+		document.getElementById('registerBtn').addEventListener('click', async () => {
+			const name = document.getElementById('name').value.trim();
+			const email = document.getElementById('email').value.trim();
+			const password = document.getElementById('password').value;
+			if (!email || !password) { showStatus('Email and password required', 'error'); return; }
+			if (password.length < 6) { showStatus('Password too short', 'error'); return; }
+			try {
+				const res = await fetch('/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name, email, password }) });
+				const data = await res.json();
+				if (!res.ok) throw new Error(data.detail || 'Registration failed');
+				localStorage.setItem('pp_token', data.access_token);
+				showStatus('Account created. Redirecting...', 'success');
+				setTimeout(()=>{ window.location.href = '/'; }, 600);
+			} catch(e) { showStatus(e.message, 'error'); }
+		});
+	</script>
+</body>
+</html>
